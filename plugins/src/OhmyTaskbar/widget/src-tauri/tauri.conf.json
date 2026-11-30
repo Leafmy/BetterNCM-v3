@@ -8,7 +8,8 @@
     "windows": [{
       "label": "main", "width": 330, "height": 124, "x": 0, "y": 0, "visible": false,
       "decorations": false, "transparent": true, "alwaysOnTop": true,
-      "resizable": false, "shadow": false, "focus": false, "focusable": false
+      "resizable": false, "shadow": false, "focus": false, "focusable": false,
+      "noRedirectionBitmap": true
     }]
   }
 }

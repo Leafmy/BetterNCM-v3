@@ -197,7 +197,7 @@ fn apply(window: &WebviewWindow, mode: WidgetMode, display: &Display) -> Result<
   - `collapsed` →（鼠标进入）→ `expanding`：`set_mode(Expanded)` 让 Rust 把窗口区域放开到整个展开尺寸，成功后再加 CSS 类 → `expanded`；失败则复位
   - `expanded` →（鼠标离开超过 150ms，拖动进度条时不算）→ `collapsing`：去掉 CSS 类，动画结束（`transitionend`，不触发时有兜底计时）后 → `collapsed`，调 `set_mode(Collapsed)`，Rust 把窗口区域收回到右下角的收起尺寸
   - `collapsing` 中鼠标再进入 → 直接回 `expanded`；`Presence` 变为 `Hidden` 或页面加载时，任何状态都复位到 `collapsed`
-  - 窗口区域**只由 Rust 改**，在收到 `set_mode` 或 `Fit` 变化时改；窗口本身从不改尺寸（改尺寸会让 WebView2 跳一帧旧画面）。区域外的点击落到下层窗口（对应反目标 3）。
+  - 窗口区域**只由 Rust 改**，在收到 `set_mode` 或 `Fit` 变化时改；窗口本身从不改尺寸（改尺寸会让 WebView2 跳一帧旧画面）。区域外的点击落到下层窗口（对应反目标 3）。设了区域后系统会画标题栏，故窗口用 `noRedirectionBitmap`（原因见 window_fx.rs）。
 
 ### 5.6 规则落点表
 

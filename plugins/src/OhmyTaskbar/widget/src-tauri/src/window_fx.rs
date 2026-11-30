@@ -4,6 +4,8 @@
 //!
 //! Styles: tauri.conf.json owns NOACTIVATE (`focusable:false`) and the initial TOPMOST (`alwaysOnTop`;
 //! taskbar.rs keeps it up afterwards, `apply` never touches the z-order); `init` adds only WS_EX_TOOLWINDOW.
+//! `noRedirectionBitmap` is there because a region turns DWM's frame off, and DefWindowProc then paints a
+//! caption (title bar + close box) on WM_NCACTIVATE, even without WS_CAPTION or with WS_POPUP; without the bitmap it has nowhere to go.
 //! Show/hide is raw `SetWindowPos` with SWP_SHOWWINDOW/SWP_HIDEWINDOW (+NOACTIVATE),
 //! never tauri's `window.show()/hide()`: tao rewrites GWL_EXSTYLE there and drops TOOLWINDOW.
 //! Single writer: only lib.rs's main-thread `refresh` calls `apply`.
