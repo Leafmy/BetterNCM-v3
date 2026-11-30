@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "UI may listen to events; the three app commands need no grant.",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}

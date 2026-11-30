@@ -1,0 +1,106 @@
+/* Numbers from spec section 6. No external resources. Dark values are the default; body.light overrides. */
+:root {
+  --font: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --accent: #ff4d5e;
+  --ease: cubic-bezier(.2, .85, .2, 1);
+  --dur: .34s;
+  --w-collapsed: 236px;  --w-cover-only: 40px;  --h-collapsed: 40px;
+  --w-expanded: 330px;   --h-expanded: 124px;
+  --text: #fff;
+  --text-dim: rgba(255, 255, 255, .55);
+  --text-next: rgba(255, 255, 255, .45);
+  --text-time: rgba(255, 255, 255, .5);
+  --hover-tint: rgba(255, 255, 255, .08);
+  --card-bg: rgba(38, 40, 46, .88);
+  --card-border: rgba(255, 255, 255, .1);
+  --track: rgba(255, 255, 255, .15);
+  --btn-hover: rgba(255, 255, 255, .1);
+  --icon-dim: rgba(255, 255, 255, .6);
+  --play-bg: #fff;
+  --play-icon: #1c1e22;
+}
+body.light {
+  --text: #1c1e22;
+  --text-dim: rgba(28, 30, 34, .55);
+  --text-next: rgba(28, 30, 34, .45);
+  --text-time: rgba(28, 30, 34, .5);
+  --hover-tint: rgba(0, 0, 0, .06);
+  --card-bg: rgba(243, 244, 246, .88);
+  --card-border: rgba(0, 0, 0, .1);
+  --track: rgba(0, 0, 0, .15);
+  --btn-hover: rgba(0, 0, 0, .08);
+  --icon-dim: rgba(28, 30, 34, .6);
+  --play-bg: #1c1e22;
+  --play-icon: #fff;
+}
+
+html, body { margin: 0; width: var(--w-expanded); height: var(--h-expanded); overflow: hidden; background: transparent; font-family: var(--font); user-select: none; }
+
+/* card: bottom-right, collapsed size by default */
+.w {
+  position: absolute; right: 0; bottom: 0;
+  width: var(--w-collapsed); height: var(--h-collapsed);
+  box-sizing: border-box; border: 1px solid transparent; border-radius: 6px; overflow: hidden;
+  background: transparent; cursor: default; color: var(--text);
+  transition: height var(--dur) var(--ease), width var(--dur) var(--ease), border-radius var(--dur),
+              background .25s, border-color .25s;
+}
+body.fit-cover .w:not(.open) { width: var(--w-cover-only); }
+.w > * { position: absolute; transition: all var(--dur) var(--ease); }
+
+.cover { left: 4px; bottom: 4px; width: 32px; height: 32px; border-radius: 6px; object-fit: cover; background: linear-gradient(135deg, #ff8a5b, #e0245e 55%, #4b2a7a); }
+.txt { left: 46px; right: 8px; bottom: 4px; height: 32px; display: flex; flex-direction: column; justify-content: center; }
+body.fit-cover .w:not(.open) .txt { display: none; }
+.txt > * { flex-shrink: 0; }
+.lyric { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: font-size var(--dur); }
+.next  { font-size: 11.5px; color: var(--text-next); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 0; opacity: 0; transition: max-height var(--dur), opacity .2s; }
+.meta  { font-size: 10.5px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.lyric.scroll { text-overflow: clip; animation: marquee 6s linear 1s infinite alternate; }
+@keyframes marquee { to { text-indent: var(--over); } }
+
+.bottom { left: 124px; right: 12px; bottom: 8px; opacity: 0; transform: translateY(12px); transition: opacity .22s, transform .3s var(--ease); }
+
+/* collapsed card ignores clicks on the hidden controls */
+.w:not(.open) .bottom { pointer-events: none; }
+
+/* hover tint on the collapsed block only */
+.w:not(.open):hover { background: var(--hover-tint); }
+
+/* expanded: class set by widget.js, never by :hover */
+.w.open { width: var(--w-expanded); height: var(--h-expanded); background: var(--card-bg); border-color: var(--card-border); border-radius: 12px; }
+.open .cover { left: 10px; bottom: 10px; width: 102px; height: 102px; border-radius: 10px; }
+.open .txt { left: 124px; right: 12px; bottom: 62px; height: 52px; }
+.open .lyric { font-size: 13.5px; font-weight: 600; }
+.open .next { max-height: 18px; opacity: 1; transition-delay: .08s; }
+.open .bottom { opacity: 1; transform: none; transition-delay: .1s; }
+
+/* progress row and buttons */
+.prow { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.time { font-size: 10px; color: var(--text-time); font-variant-numeric: tabular-nums; }
+.bar { flex: 1; position: relative; height: 3px; background: var(--track); border-radius: 3px; cursor: pointer; }
+.bar::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 100%); background: var(--accent); border-radius: 3px; }
+.knob { position: absolute; left: calc(var(--p, 0) * 100%); top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--text); opacity: 0; transition: opacity .15s; }
+.bar:hover .knob, .bar.drag .knob { opacity: 1; }
+
+.ctl { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.ctl b { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; cursor: pointer; }
+.ctl b:hover { background: var(--btn-hover); }
+.ctl svg { width: 14px; height: 14px; fill: var(--text); }
+.ctl b.sm svg { width: 13px; height: 13px; fill: var(--icon-dim); }
+.ctl b.play { width: 32px; height: 32px; border-radius: 50%; background: var(--play-bg); }
+.ctl b.play svg { fill: var(--play-icon); width: 12px; height: 12px; }
+.ctl b.play .i-play { display: none; }
+body.paused .ctl b.play .i-play { display: block; }
+body.paused .ctl b.play .i-pause { display: none; }
+#b-like.liked svg { fill: var(--accent); }
+body.no-like #b-like { display: none; }
+
+/* states: live (default) / incompatible / not connected; text is set by widget.js */
+body.st-incompat .bottom, body.st-notconnected .bottom { display: none; }
+body.st-incompat .lyric, body.st-notconnected .lyric { color: var(--accent); }
+/* CoverOnly collapsed shows no text, so the notice is marked on the cover (anti-goal 4) */
+body.st-incompat .cover, body.st-notconnected .cover { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* failed list may wrap (spec 5.2) */
+body.st-incompat .open .txt { top: 10px; bottom: 10px; height: auto; justify-content: flex-start; }
+body.st-incompat .open .next { white-space: normal; max-height: 64px; }
