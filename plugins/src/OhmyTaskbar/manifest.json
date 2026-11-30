@@ -1,0 +1,18 @@
+{
+  "manifest_version": 1,
+  "name": "OhmyTaskbar",
+  "slug": "OhmyTaskbar",
+  "version": "0.1.0",
+  "author": "cheshuo233",
+  "description": "任务栏歌词控件：在任务栏右侧显示封面和当前歌词，悬停展开播放控制。需要同目录 widget/ 的配套程序一起运行。",
+  "type": "extension",
+  "ncm-version-req": "> 3.0.0",
+  "ncm3-compatible": true,
+  "injects": {
+    "Main": [
+      { "file": "ncm.js" },
+      { "file": "link.js" },
+      { "file": "main.js" }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+[package]
+name = "ohmy-widget"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "ohmy_widget_lib"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+# window host + WebView2 + command/event bridge to ui/
+tauri = "2"
+# async runtime for link.rs (tauri already pulls it in; we need net/sync directly)
+tokio = { version = "1", features = ["rt", "net", "sync", "macros"] }
+# WebSocket server with a handshake callback, which is where the Origin check lives
+tokio-tungstenite = "0.26"
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+# protocol types
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# error enums
+thiserror = "2"
+# file logging to %LOCALAPPDATA%\ohmy-ncm\widget.log
+log = "0.4"
+simplelog = { version = "0.12", default-features = false }
+# Win32: window styles/region/topmost, UI Automation, WinEvent hook, registry, process snapshot
+windows = { version = "0.62", features = [
+  "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm",
+  "Win32_UI_WindowsAndMessaging", "Win32_UI_Accessibility", "Win32_UI_HiDpi",
+  "Win32_System_Com", "Win32_System_Registry", "Win32_System_Diagnostics_ToolHelp",
+] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["time"] }
