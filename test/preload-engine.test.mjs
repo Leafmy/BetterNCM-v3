@@ -37,7 +37,7 @@ function eq(name, a, b) { ok(name, a === b, `got ${JSON.stringify(a)} want ${JSO
 const settle = () => new Promise((r) => setTimeout(r, 0));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function makeWorld({ rules = [], ruleDelay = 0, backend = 'http://127.0.0.1:1234' } = {}) {
+function makeWorld({ rules = [], ruleDelay = 0, backend = 'http://127.0.0.1:1234', liveRuntime = false } = {}) {
   const registry = {};
   const cache = {};
   const timers = [];
@@ -102,6 +102,7 @@ function makeWorld({ rules = [], ruleDelay = 0, backend = 'http://127.0.0.1:1234
   win.console = console;
   win.Promise = Promise;
   win.addEventListener = () => {};
+  if (liveRuntime) win.webpackJsonp = Object.assign([], { push: runtimePush });
 
   const context = vm.createContext(ctx);
   vm.runInContext(PRELOAD, context, { filename: 'bncm_preload.js' });
@@ -156,6 +157,14 @@ async function main() {
     await settle();
     ok('capture still works with no backend',
        !!(w.win.__BNCM_WP__ && typeof w.win.__BNCM_WP__.require === 'function'));
+  }
+
+  // --- 1c. injected after the bundle ran: lazy chunks must still reach the runtime ---
+  {
+    const w = makeWorld({ liveRuntime: true, rules: [{ id: 'test:miss', from: 'NOPE', to: 'X' }] });
+    await settle();
+    w.pushChunk([[176], { 5: function (m) { m.exports = 'lazy page'; } }]);
+    eq('a chunk pushed after a late injection is registered', typeof w.registry[5], 'function');
   }
 
   // --- 2. the rewrite actually changes behaviour ------------------------------

@@ -138,9 +138,7 @@ async function installPreload(o) {
     return;
   }
 
-  const preloadSource = readFileSync(PRELOAD, 'utf8');
-  const cfg = { api: o.api || null, key: o.key || '', ncm3Gate: o.ncm3Gate || undefined };
-  const source = 'window.__BNCM_CONFIG__ = ' + JSON.stringify(cfg) + ';\n' + preloadSource;
+  const source = buildInjection(o, readFileSync(PRELOAD, 'utf8'));
 
   try {
     await s.send('Page.addScriptToEvaluateOnNewDocument', { source });
