@@ -568,6 +568,15 @@
       var arr = window.webpackJsonp;
       if (!arr) arr = window.webpackJsonp = [];
 
+      // Injected after the bundle ran: the runtime assigned its push before us, so the setter
+      // below never fires.  Keep that handler, or every later lazy chunk is dropped and the page
+      // that asked for it stays blank.
+      if (own(arr, 'push')) {
+        realPush = arr.push;
+        runtimeLive = true;
+        state.runtimeHooked = true;
+      }
+
       dispatch = function (payload, bypassBuffer) {
         state.jsonpPayloads++;
         // No actionable rule -> hand the payload straight to the runtime, unmodified and
